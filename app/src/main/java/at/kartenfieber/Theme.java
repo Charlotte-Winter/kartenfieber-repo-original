@@ -15,7 +15,21 @@ import android.widget.TextView;
 
 /** Neon-Design: alle Farben, Buttons und Karten. */
 final class Theme {
-    static final int PINK = 0xFFFF2E78, CYAN = 0xFF00D4FF, PANEL = 0x33FFFFFF;
+    static final int PANEL = 0x33FFFFFF;
+    static final String[] NAMES = {"Blau", "Neon Pink", "Wald", "Lava", "Schwarz"};
+    // Pro Design: Hintergrund oben, Mitte, unten, Button links, Button rechts
+    private static final int[][] THEMES = {
+            {0xFF030B1F, 0xFF0A2150, 0xFF0E3F7A, 0xFF1E90FF, 0xFF1B3FB8},
+            {0xFF0B0820, 0xFF1D1147, 0xFF3A0F4E, 0xFFFF2E78, 0xFF7B3DFF},
+            {0xFF04150D, 0xFF0C2E1E, 0xFF17503A, 0xFF22B573, 0xFF0F6B4A},
+            {0xFF1A0603, 0xFF3D0F08, 0xFF6B2008, 0xFFFF6A1F, 0xFFC4161C},
+            {0xFF000000, 0xFF000000, 0xFF101014, 0xFF4A4A55, 0xFF26262E},
+    };
+    static int current;
+
+    static void use(int index) {
+        current = index >= 0 && index < THEMES.length ? index : 0;
+    }
 
     static int color(char c) {
         switch (c) {
@@ -29,7 +43,7 @@ final class Theme {
 
     static GradientDrawable background() {
         return new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{0xFF0B0820, 0xFF1D1147, 0xFF3A0F4E});
+                new int[]{THEMES[current][0], THEMES[current][1], THEMES[current][2]});
     }
 
     static GradientDrawable box(int fill, float radius) {
@@ -41,7 +55,7 @@ final class Theme {
 
     static void button(Button b) {
         float dp = b.getResources().getDisplayMetrics().density;
-        GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{PINK, 0xFF7B3DFF});
+        GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{THEMES[current][3], THEMES[current][4]});
         d.setCornerRadius(28 * dp);
         d.setStroke(Math.round(dp), 0x88FFFFFF);
         b.setBackground(d);
@@ -54,7 +68,7 @@ final class Theme {
     static void title(TextView t) {
         t.setTextSize(40);
         t.setTypeface(Typeface.create("sans-serif-black", Typeface.ITALIC));
-        t.setShadowLayer(30, 0, 0, PINK);
+        t.setShadowLayer(30, 0, 0, THEMES[current][3]);
     }
 
     /** Selbst gezeichnete Spielkarte. */
@@ -93,7 +107,7 @@ final class Theme {
             paint.setShader(null);
 
             // Dunkle Raute in der Mitte
-            paint.setColor(0xCC0B0820);
+            paint.setColor(0xCC030B1F);
             canvas.save();
             canvas.rotate(45, w / 2, h / 2);
             float d = w * 0.27f;

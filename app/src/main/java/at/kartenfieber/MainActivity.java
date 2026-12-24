@@ -31,6 +31,7 @@ public class MainActivity extends Activity implements Net.Listener {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Executor main = handler::post;
     private LinearLayout root;
+    private ScrollView scroll;
     private Net.Session session;
     private Net.Finder finder;
     private WifiManager.MulticastLock lock;
@@ -50,7 +51,8 @@ public class MainActivity extends Activity implements Net.Listener {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER_HORIZONTAL);
         root.setPadding(dp(16), dp(16), dp(16), dp(16));
-        ScrollView scroll = new ScrollView(this);
+        Theme.use(getPreferences(MODE_PRIVATE).getInt("theme", 0));
+        scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         scroll.setFitsSystemWindows(true);
         scroll.setBackground(Theme.background());
@@ -74,8 +76,21 @@ public class MainActivity extends Activity implements Net.Listener {
         root.addView(input, new LinearLayout.LayoutParams(-1, -2));
         button("Spiel eröffnen", v -> { saveName(input); host(); });
         button("Spiel beitreten", v -> { saveName(input); showSearch(); });
+        button("Design: " + Theme.NAMES[Theme.current], v -> { saveName(input); chooseTheme(); });
         text("Alle Geräte müssen im selben WLAN sein.", 14);
         text("Version " + BuildConfig.VERSION_CODE, 12).setAlpha(0.5f);
+    }
+
+    private void chooseTheme() {
+        new AlertDialog.Builder(this)
+                .setTitle("Design wählen")
+                .setItems(Theme.NAMES, (d, i) -> {
+                    Theme.use(i);
+                    getPreferences(MODE_PRIVATE).edit().putInt("theme", i).apply();
+                    scroll.setBackground(Theme.background());
+                    showMenu();
+                })
+                .show();
     }
 
     private void saveName(EditText input) {
