@@ -2,16 +2,18 @@
 
 Kartenspiel für 2 bis 8 Spieler, nur im lokalen WLAN.
 
-## APK bauen
+## Hochladen
+Alles in den Repository-Ordner kopieren, dann:
 
-**Mit PC (Android Studio):** ZIP entpacken, Ordner "Kartenfieber" öffnen, Sync abwarten,
-dann Build > Build APK(s). Ergebnis: app/build/outputs/apk/debug/app-debug.apk
+    git add -A
+    git commit -m "Kartenfieber"
+    git push
 
-**Ohne PC (GitHub):** Neues Repository anlegen, den *Inhalt* des Ordners hochladen
-(inklusive .github). Unter "Actions" läuft "APK bauen"; danach die Datei
-"Kartenfieber-APK" herunterladen, entpacken und installieren.
-Am Handy blendet der Datei-Upload versteckte Ordner oft aus: dann in GitHub
-"Add file > Create new file", als Namen .github/workflows/apk.yml eingeben und den Inhalt einfügen.
+Unter Actions wird gebaut, die APK liegt danach unter Releases. Das Repository muss
+öffentlich sein, sonst findet die App keine Updates. Eine ältere Version vorher deinstallieren.
+Jeder weitere Push auf main/master erzeugt ein Update.
+
+Hinweis: app/key.p12 ist der Signaturschlüssel und liegt offen im Repository.
 
 ## Spielen
 1. Alle ins selbe WLAN (oder Hotspot eines Handys).

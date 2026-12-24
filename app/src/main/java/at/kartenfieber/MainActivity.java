@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.graphics.Color;
-import android.graphics.drawable.GradientDrawable;
 import android.net.wifi.WifiManager;
 import android.os.Bundle;
 import android.os.Handler;
@@ -36,6 +35,8 @@ public class MainActivity extends Activity implements Net.Listener {
     private Net.Finder finder;
     private WifiManager.MulticastLock lock;
     private String name = "";
+    private Updater updater;
+    private String lastTop = "";
 
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -52,16 +53,18 @@ public class MainActivity extends Activity implements Net.Listener {
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         scroll.setFitsSystemWindows(true);
-        scroll.setBackgroundColor(Color.rgb(24, 28, 38));
+        scroll.setBackground(Theme.background());
         scroll.addView(root);
         setContentView(scroll);
         showMenu();
+        updater = new Updater(this);
+        updater.check();
     }
 
     private void showMenu() {
         leave();
         root.removeAllViews();
-        text("Kartenfieber", 34);
+        Theme.title(text("KARTEN\nFIEBER", 40));
         EditText input = new EditText(this);
         input.setHint("Dein Name");
         input.setSingleLine();
@@ -72,6 +75,7 @@ public class MainActivity extends Activity implements Net.Listener {
         button("Spiel eröffnen", v -> { saveName(input); host(); });
         button("Spiel beitreten", v -> { saveName(input); showSearch(); });
         text("Alle Geräte müssen im selben WLAN sein.", 14);
+        text("Version " + BuildConfig.VERSION_CODE, 12).setAlpha(0.5f);
     }
 
     private void saveName(EditText input) {
@@ -98,6 +102,7 @@ public class MainActivity extends Activity implements Net.Listener {
             if (!seen.add(address)) return;
             Button b = new Button(this);
             b.setText("Bei " + host + " mitspielen");
+            Theme.button(b);
             b.setOnClickListener(v -> join(address));
             list.addView(b);
         });
@@ -134,10 +139,18 @@ public class MainActivity extends Activity implements Net.Listener {
             players.append(s.ids.get(i) == s.currentId ? "▶ " : "   ")
                    .append(s.names.get(i)).append(": ").append(s.counts.get(i)).append(" Karten\n");
         }
-        text(players.toString().trim(), 16);
+        text(players.toString().trim(), 16).setBackground(Theme.box(Theme.PANEL, dp(18)));
         text(s.message, 18);
-        root.addView(card(s.top, true), new LinearLayout.LayoutParams(dp(100), dp(145)));
-        text("Farbe: " + colorName(s.color), 18).setTextColor(paint(s.color));
+        View top = new Theme.Card(this, s.top, true);
+        root.addView(top, new LinearLayout.LayoutParams(dp(115), dp(165)));
+        if (!s.top.equals(lastTop)) {
+            lastTop = s.top;
+            top.setScaleX(1.35f);
+            top.setScaleY(1.35f);
+            top.setRotation(-12);
+            top.animate().scaleX(1).scaleY(1).rotation(0).setDuration(250);
+        }
+        text("Farbe: " + colorName(s.color), 18).setTextColor(Theme.color(s.color));
 
         boolean mine = s.running && s.currentId == s.myId;
         if (s.running) text(mine ? "Du bist dran!" : "Warte ...", 22);
@@ -149,9 +162,9 @@ public class MainActivity extends Activity implements Net.Listener {
         Collections.sort(cards);
         for (String c : cards) {
             boolean ok = mine && Game.matches(c, s.top, s.color) && (drawn == null || drawn.equals(c));
-            Button b = card(c, ok);
+            View b = new Theme.Card(this, c, ok);
             if (ok) b.setOnClickListener(v -> choose(c));
-            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(76), dp(115));
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(82), dp(122));
             p.setMargins(dp(3), 0, dp(3), 0);
             hand.addView(b, p);
         }
@@ -199,41 +212,6 @@ public class MainActivity extends Activity implements Net.Listener {
                 .show();
     }
 
-    private Button card(String c, boolean bright) {
-        Button b = new Button(this);
-        String label;
-        switch (c.charAt(1)) {
-            case 'S': label = "⊘"; break;
-            case 'V': label = "⇄"; break;
-            case 'D': label = "+2"; break;
-            case 'W': label = "★"; break;
-            case 'F': label = "+4"; break;
-            default: label = String.valueOf(c.charAt(1));
-        }
-        b.setText(label);
-        b.setTextSize(30);
-        b.setTextColor(c.charAt(0) == 'Y' ? Color.BLACK : Color.WHITE);
-        GradientDrawable shape = new GradientDrawable();
-        shape.setColor(paint(c.charAt(0)));
-        shape.setCornerRadius(dp(12));
-        shape.setStroke(dp(3), Color.WHITE);
-        b.setBackground(shape);
-        b.setPadding(0, 0, 0, 0);
-        b.setStateListAnimator(null);
-        b.setAlpha(bright ? 1f : 0.4f);
-        return b;
-    }
-
-    private static int paint(char c) {
-        switch (c) {
-            case 'R': return Color.rgb(211, 47, 47);
-            case 'G': return Color.rgb(46, 125, 50);
-            case 'B': return Color.rgb(30, 100, 200);
-            case 'Y': return Color.rgb(253, 200, 30);
-            default: return Color.rgb(70, 50, 90);
-        }
-    }
-
     private static String colorName(char c) {
         return c == 'R' ? "Rot" : c == 'G' ? "Grün" : c == 'B' ? "Blau" : "Gelb";
     }
@@ -253,7 +231,10 @@ public class MainActivity extends Activity implements Net.Listener {
         Button b = new Button(this);
         b.setText(label);
         b.setOnClickListener(action);
-        root.addView(b, new LinearLayout.LayoutParams(-1, -2));
+        Theme.button(b);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+        p.setMargins(0, dp(6), 0, dp(6));
+        root.addView(b, p);
     }
 
     private void confirmLeave() {
@@ -284,6 +265,7 @@ public class MainActivity extends Activity implements Net.Listener {
 
     @Override protected void onDestroy() {
         leave();
+        if (updater != null) updater.close();
         if (lock.isHeld()) lock.release();
         super.onDestroy();
     }
