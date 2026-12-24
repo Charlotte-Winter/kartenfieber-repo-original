@@ -1,0 +1,24 @@
+name: APK bauen
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: sh ./gradlew assembleRelease
+      - name: Release veroeffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk kartenfieber.apk
+          echo "$GITHUB_RUN_NUMBER" > version.txt
+          gh release create "v$GITHUB_RUN_NUMBER" kartenfieber.apk version.txt --title "Version $GITHUB_RUN_NUMBER" --notes "Automatischer Build" --latest

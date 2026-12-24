@@ -1,0 +1,39 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'at.kartenfieber'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'at.kartenfieber'
+        minSdk 24
+        targetSdk 35
+        // Jeder GitHub-Build bekommt automatisch eine hoehere Versionsnummer
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger())
+        versionName "1.${versionCode}"
+        buildConfigField 'String', 'REPO', "\"${System.getenv('GITHUB_REPOSITORY') ?: ''}\""
+    }
+
+    buildFeatures { buildConfig true }
+
+    // Schluessel liegt absichtlich offen im Repository (auf Wunsch)
+    signingConfigs {
+        release {
+            storeFile file('key.p12')
+            storePassword '266052cf47b86507922924424af8b2a0'
+            keyAlias 'kartenfieber'
+            keyPassword '266052cf47b86507922924424af8b2a0'
+        }
+    }
+    buildTypes {
+        release { signingConfig signingConfigs.release }
+    }
+    lint { checkReleaseBuilds false }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
